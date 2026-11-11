@@ -1,5 +1,6 @@
-
 import 'package:flutter/material.dart';
+
+import '../navigation/app_routes.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -15,96 +16,106 @@ class SettingsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: backgroundColor,
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildHeader(context),
-                    const SizedBox(height: 16),
-                    _buildProfileCard(),
-                    const SizedBox(height: 14),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeader(context),
+                        const SizedBox(height: 16),
+                        _buildProfileCard(),
+                        const SizedBox(height: 14),
 
-                    _buildSectionTitle('ACCOUNT & PREFERENCES'),
-                    const SizedBox(height: 8),
-                    _buildMenuGroup([
-                      _MenuData(
-                        icon: Icons.account_box_outlined,
-                        title: 'Account Settings',
-                        onTap: () {},
-                      ),
-                      _MenuData(
-                        icon: Icons.notifications_none,
-                        title: 'Notifications',
-                        trailing: 'On',
-                        onTap: () {},
-                      ),
-                      _MenuData(
-                        icon: Icons.lock_outline,
-                        title: 'Privacy & Security',
-                        onTap: () {},
-                      ),
-                      _MenuData(
-                        icon: Icons.translate,
-                        title: 'Language',
-                        trailing: 'English',
-                        onTap: () {},
-                      ),
-                    ]),
+                        _buildSectionTitle('ACCOUNT & PREFERENCES'),
+                        const SizedBox(height: 8),
+                        _buildMenuGroup([
+                          _MenuData(
+                            icon: Icons.account_box_outlined,
+                            title: 'Account Settings',
+                            onTap: () =>
+                                Navigator.pushNamed(context, AppRoutes.profile),
+                          ),
+                          _MenuData(
+                            icon: Icons.notifications_none,
+                            title: 'Notifications',
+                            trailing: 'On',
+                            onTap: null,
+                          ),
+                          _MenuData(
+                            icon: Icons.lock_outline,
+                            title: 'Privacy & Security',
+                            onTap: null,
+                          ),
+                          _MenuData(
+                            icon: Icons.translate,
+                            title: 'Language',
+                            trailing: 'English',
+                            onTap: null,
+                          ),
+                        ]),
 
-                    const SizedBox(height: 14),
-                    _buildSectionTitle('SHOPPING'),
-                    const SizedBox(height: 8),
-                    _buildMenuGroup([
-                      _MenuData(
-                        icon: Icons.credit_card_outlined,
-                        title: 'Payment Methods',
-                        trailing: '2 saved',
-                        onTap: () {},
-                      ),
-                      _MenuData(
-                        icon: Icons.location_on_outlined,
-                        title: 'Shipping Addresses',
-                        trailing: '1 saved',
-                        onTap: () {},
-                      ),
-                    ]),
+                        const SizedBox(height: 14),
+                        _buildSectionTitle('SHOPPING'),
+                        const SizedBox(height: 8),
+                        _buildMenuGroup([
+                          _MenuData(
+                            icon: Icons.credit_card_outlined,
+                            title: 'Payment Methods',
+                            trailing: '2 saved',
+                            onTap: null,
+                          ),
+                          _MenuData(
+                            icon: Icons.location_on_outlined,
+                            title: 'Shipping Addresses',
+                            trailing: '1 saved',
+                            onTap: null,
+                          ),
+                        ]),
 
-                    const SizedBox(height: 14),
-                    _buildMenuGroup([
-                      _MenuData(
-                        icon: Icons.help_outline,
-                        title: 'Help Center',
-                        onTap: () {},
-                      ),
-                      _MenuData(
-                        icon: Icons.logout,
-                        title: 'Log Out',
-                        isLogout: true,
-                        onTap: () => _showLogoutDialog(context),
-                      ),
-                    ]),
+                        const SizedBox(height: 14),
+                        _buildMenuGroup([
+                          _MenuData(
+                            icon: Icons.help_outline,
+                            title: 'Help Center',
+                            onTap: null,
+                          ),
+                          _MenuData(
+                            icon: Icons.logout,
+                            title: 'Log Out',
+                            isLogout: true,
+                            onTap: () => Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              AppRoutes.login,
+                              (route) => false,
+                            ),
+                          ),
+                        ]),
 
-                    const SizedBox(height: 14),
-                    const Center(
-                      child: Text(
-                        'ThriftMate v1.0.0 • Made for a circular future',
-                        style: TextStyle(
-                          color: secondaryColor,
-                          fontSize: 9,
+                        const SizedBox(height: 14),
+                        const Center(
+                          child: Text(
+                            'ThriftMate v1.0.0 • Made for a circular future',
+                            style: TextStyle(
+                              color: secondaryColor,
+                              fontSize: 9,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
 
-            _buildBottomNavigation(context),
-          ],
+                _buildBottomNavigation(context),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -153,10 +164,7 @@ class SettingsPage extends StatelessWidget {
 
   Widget _buildProfileCard() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: profileColor,
         borderRadius: BorderRadius.circular(15),
@@ -166,11 +174,7 @@ class SettingsPage extends StatelessWidget {
           const CircleAvatar(
             radius: 19,
             backgroundColor: Colors.white,
-            child: Icon(
-              Icons.person,
-              color: primaryColor,
-              size: 24,
-            ),
+            child: Icon(Icons.person, color: primaryColor, size: 24),
           ),
           const SizedBox(width: 10),
           const Expanded(
@@ -178,7 +182,7 @@ class SettingsPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ryan Saysiyo Banjarnahor',
+                  'Chicken Geprek Solo',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -189,11 +193,8 @@ class SettingsPage extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'ryanbanurb19@gmail.com',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: secondaryColor,
-                  ),
+                  '@RajaIblizMedan',
+                  style: TextStyle(fontSize: 10, color: secondaryColor),
                 ),
               ],
             ),
@@ -241,9 +242,7 @@ class SettingsPage extends StatelessWidget {
                     Icon(
                       item.icon,
                       size: 20,
-                      color: item.isLogout
-                          ? logoutColor
-                          : primaryColor,
+                      color: item.isLogout ? logoutColor : primaryColor,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -252,9 +251,7 @@ class SettingsPage extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: item.isLogout
-                              ? logoutColor
-                              : Colors.black,
+                          color: item.isLogout ? logoutColor : Colors.black,
                         ),
                       ),
                     ),
@@ -296,19 +293,24 @@ class SettingsPage extends StatelessWidget {
       height: 68,
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: Color(0xFFE0DED5)),
-        ),
+        border: Border(top: BorderSide(color: Color(0xFFE0DED5))),
       ),
       child: Row(
-        children: items.map((item) {
+        children: List.generate(items.length, (index) {
+          final item = items[index];
           final selected = item.label == 'Profile';
 
           return Expanded(
             child: InkWell(
               onTap: () {
-                // Hubungkan ke halaman Home, Search, Sell,
-                // Orders, atau Profile sesuai navigasi proyek.
+                const routes = [
+                  AppRoutes.home,
+                  AppRoutes.search,
+                  AppRoutes.sell,
+                  AppRoutes.orders,
+                  AppRoutes.profile,
+                ];
+                AppRoutes.goToTab(context, routes[index]);
               },
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -316,21 +318,15 @@ class SettingsPage extends StatelessWidget {
                   Icon(
                     item.icon,
                     size: 19,
-                    color: selected
-                        ? primaryColor
-                        : const Color(0xFFADB2AB),
+                    color: selected ? primaryColor : const Color(0xFFADB2AB),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     item.label,
                     style: TextStyle(
                       fontSize: 9,
-                      fontWeight: selected
-                          ? FontWeight.w700
-                          : FontWeight.w400,
-                      color: selected
-                          ? primaryColor
-                          : const Color(0xFFADB2AB),
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                      color: selected ? primaryColor : const Color(0xFFADB2AB),
                     ),
                   ),
                   if (selected) ...[
@@ -352,40 +348,6 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-
-  void _showLogoutDialog(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: backgroundColor,
-          title: const Text('Log Out'),
-          content: const Text(
-            'Apakah kamu yakin ingin keluar dari akun?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text(
-                'Batal',
-                style: TextStyle(color: secondaryColor),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                // Tambahkan navigasi ke halaman Login di sini.
-              },
-              child: const Text(
-                'Log Out',
-                style: TextStyle(color: logoutColor),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
 }
 
 class _MenuData {
@@ -393,7 +355,7 @@ class _MenuData {
   final String title;
   final String? trailing;
   final bool isLogout;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _MenuData({
     required this.icon,

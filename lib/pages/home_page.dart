@@ -1,14 +1,16 @@
-
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
+import '../data/dummy_products.dart';
+import '../data/profile_data.dart';
+import '../navigation/app_routes.dart';
+import 'product_detail_page.dart';
+import 'search_page.dart';
 
 class HomePage extends StatefulWidget {
   final String userName;
 
-  const HomePage({
-    super.key,
-    required this.userName,
-  });
+  const HomePage({super.key, required this.userName});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -21,10 +23,10 @@ class _HomePageState extends State<HomePage> {
   static const Color secondaryColor = Color(0xFF737A71);
   static const Color bannerColor = Color(0xFFE1E8DA);
 
-  int _currentIndex = 0;
+  static const int _currentIndex = 0;
 
   // Tetap menggunakan model Product yang sudah ada.
-  final List<Product> products = [];
+  final List<Product> products = dummyProducts;
 
   @override
   Widget build(BuildContext context) {
@@ -34,34 +36,35 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildHeader(),
-
-                    const SizedBox(height: 24),
-
-                    _buildSearchBar(),
-
-                    const SizedBox(height: 22),
-
-                    _buildSdgBanner(),
-
-                    const SizedBox(height: 28),
-
-                    _buildSectionHeader(),
-
-                    const SizedBox(height: 16),
-
-                    _buildProductContent(),
-                  ],
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 700),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeader(),
+                        const SizedBox(height: 24),
+                        _buildSearchBar(),
+                        const SizedBox(height: 22),
+                        _buildSdgBanner(),
+                        const SizedBox(height: 28),
+                        _buildSectionHeader(),
+                        const SizedBox(height: 16),
+                        _buildProductContent(),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-
-            _buildBottomNavigation(),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 700),
+                child: _buildBottomNavigation(),
+              ),
+            ),
           ],
         ),
       ),
@@ -83,10 +86,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               const Text(
                 'Good morning,',
-                style: TextStyle(
-                  color: secondaryColor,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: secondaryColor, fontSize: 13),
               ),
               const SizedBox(height: 4),
               Text(
@@ -102,10 +102,7 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 6),
               const Text(
                 'Find your next favorite',
-                style: TextStyle(
-                  color: secondaryColor,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: secondaryColor, fontSize: 12),
               ),
             ],
           ),
@@ -118,10 +115,27 @@ class _HomePageState extends State<HomePage> {
             color: Color(0xFFE9E4D8),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
-            Icons.person_outline,
-            color: primaryColor,
-            size: 25,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
+            child: ClipOval(
+              child: Image.network(
+                profileAvatarUrl,
+                width: 44,
+                height: 44,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const Center(
+                  child: Text(
+                    'RB',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: primaryColor,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -131,26 +145,10 @@ class _HomePageState extends State<HomePage> {
   // Search Bar
   Widget _buildSearchBar() {
     return TextField(
-      onSubmitted: (value) {
-        if (value.trim().isNotEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Pencarian: ${value.trim()}'),
-            ),
-          );
-        }
-      },
       decoration: InputDecoration(
         hintText: 'Search pre-loved fashion...',
-        hintStyle: const TextStyle(
-          color: Color(0xFF999E96),
-          fontSize: 12,
-        ),
-        prefixIcon: const Icon(
-          Icons.search,
-          color: secondaryColor,
-          size: 21,
-        ),
+        hintStyle: const TextStyle(color: Color(0xFF999E96), fontSize: 12),
+        prefixIcon: const Icon(Icons.search, color: secondaryColor, size: 21),
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(vertical: 15),
@@ -160,16 +158,11 @@ class _HomePageState extends State<HomePage> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(
-            color: Color(0xFFE9E8E1),
-          ),
+          borderSide: const BorderSide(color: Color(0xFFE9E8E1)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(
-            color: primaryColor,
-            width: 1.3,
-          ),
+          borderSide: const BorderSide(color: primaryColor, width: 1.3),
         ),
       ),
     );
@@ -232,11 +225,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(
-            Icons.eco_outlined,
-            color: primaryColor,
-            size: 64,
-          ),
+          const Icon(Icons.eco_outlined, color: primaryColor, size: 64),
         ],
       ),
     );
@@ -258,10 +247,7 @@ class _HomePageState extends State<HomePage> {
         ),
         TextButton(
           onPressed: () {
-            setState(() {
-              _currentIndex = 1;
-            });
-            _showNavigationMessage('Search');
+            Navigator.pushNamed(context, AppRoutes.search);
           },
           child: const Text(
             'See all',
@@ -281,16 +267,11 @@ class _HomePageState extends State<HomePage> {
     if (products.isEmpty) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 30,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: const Color(0xFFE9E8E1),
-          ),
+          border: Border.all(color: const Color(0xFFE9E8E1)),
         ),
         child: Column(
           children: [
@@ -331,10 +312,7 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 18),
             OutlinedButton.icon(
               onPressed: () {
-                setState(() {
-                  _currentIndex = 2;
-                });
-                _showNavigationMessage('Sell');
+                Navigator.pushNamed(context, AppRoutes.sell);
               },
               icon: const Icon(Icons.add, size: 18),
               label: const Text('Sell an item'),
@@ -351,23 +329,38 @@ class _HomePageState extends State<HomePage> {
       );
     }
 
-    // Data produk dapat ditampilkan di bagian ini
-    // setelah model Product dan fitur katalog diintegrasikan.
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: const Text(
-        'Produk tersedia untuk ditampilkan.',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: secondaryColor,
-          fontSize: 12,
-        ),
-      ),
+    final featuredProducts = products.take(6).toList();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final crossAxisCount = constraints.maxWidth >= 560 ? 3 : 2;
+        final itemWidth =
+            (constraints.maxWidth - 12 * (crossAxisCount - 1)) / crossAxisCount;
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: featuredProducts.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisExtent: itemWidth + 105,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+          ),
+          itemBuilder: (context, index) {
+            final product = featuredProducts[index];
+            return ProductGridCard(
+              product: product,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ProductDetailPage(product: product),
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
     );
   }
 
@@ -385,11 +378,7 @@ class _HomePageState extends State<HomePage> {
       height: 68,
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: Color(0xFFE1E0D8),
-          ),
-        ),
+        border: Border(top: BorderSide(color: Color(0xFFE1E0D8))),
       ),
       child: Row(
         children: List.generate(items.length, (index) {
@@ -399,13 +388,16 @@ class _HomePageState extends State<HomePage> {
           return Expanded(
             child: InkWell(
               onTap: () {
-                setState(() {
-                  _currentIndex = index;
-                });
+                if (index == _currentIndex) return;
 
-                if (index != 0) {
-                  _showNavigationMessage(item.label);
-                }
+                const routes = [
+                  AppRoutes.home,
+                  AppRoutes.search,
+                  AppRoutes.sell,
+                  AppRoutes.orders,
+                  AppRoutes.profile,
+                ];
+                AppRoutes.goToTab(context, routes[index]);
               },
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -413,21 +405,15 @@ class _HomePageState extends State<HomePage> {
                   Icon(
                     item.icon,
                     size: 20,
-                    color: selected
-                        ? primaryColor
-                        : const Color(0xFFADB2AB),
+                    color: selected ? primaryColor : const Color(0xFFADB2AB),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     item.label,
                     style: TextStyle(
                       fontSize: 9,
-                      fontWeight: selected
-                          ? FontWeight.w700
-                          : FontWeight.w400,
-                      color: selected
-                          ? primaryColor
-                          : const Color(0xFFADB2AB),
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                      color: selected ? primaryColor : const Color(0xFFADB2AB),
                     ),
                   ),
                   if (selected) ...[
@@ -446,17 +432,6 @@ class _HomePageState extends State<HomePage> {
             ),
           );
         }),
-      ),
-    );
-  }
-
-  void _showNavigationMessage(String destination) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Halaman $destination belum dihubungkan.',
-        ),
-        duration: const Duration(seconds: 2),
       ),
     );
   }

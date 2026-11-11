@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
-import 'login_page.dart';
+
+import '../navigation/app_routes.dart';
 
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key});
@@ -15,67 +15,69 @@ class OnboardingPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: backgroundColor,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 26),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-
-              // Brand Header
-              _buildBrandHeader(),
-
-              const SizedBox(height: 30),
-
-              // Hero Banner
-              _buildHeroBanner(),
-
-              const SizedBox(height: 30),
-
-              // Headline
-              const Text(
-                'CIRCULAR FASHION STARTS HERE',
-                style: TextStyle(
-                  color: primaryColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 26),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 20),
+                            _buildBrandHeader(),
+                            const SizedBox(height: 30),
+                            _buildHeroBanner(),
+                            const SizedBox(height: 30),
+                            const Text(
+                              'CIRCULAR FASHION STARTS HERE',
+                              style: TextStyle(
+                                color: primaryColor,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 2,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'Eco-friendly\nShopping (SDG 12)',
+                              style: TextStyle(
+                                color: textColor,
+                                fontSize: 32,
+                                height: 1.15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Discover pre-loved fashion, give clothes '
+                              'a second life, and make a positive impact '
+                              'on our planet.',
+                              style: TextStyle(
+                                color: secondaryTextColor,
+                                fontSize: 14,
+                                height: 1.6,
+                              ),
+                            ),
+                            const Spacer(),
+                            _buildGetStartedButton(context),
+                            const SizedBox(height: 24),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-
-              const SizedBox(height: 12),
-
-              const Text(
-                'Eco-friendly\nShopping (SDG 12)',
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 32,
-                  height: 1.15,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              const Text(
-                'Discover pre-loved fashion, give clothes '
-                'a second life, and make a positive impact '
-                'on our planet.',
-                style: TextStyle(
-                  color: secondaryTextColor,
-                  fontSize: 14,
-                  height: 1.6,
-                ),
-              ),
-
-              const Spacer(),
-
-              // Get Started Button
-              _buildGetStartedButton(context),
-
-              const SizedBox(height: 24),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -92,11 +94,7 @@ class OnboardingPage extends StatelessWidget {
             color: primaryColor,
             shape: BoxShape.circle,
           ),
-          child: const Icon(
-            Icons.eco_outlined,
-            color: Colors.white,
-            size: 25,
-          ),
+          child: const Icon(Icons.eco_outlined, color: Colors.white, size: 25),
         ),
 
         const SizedBox(width: 12),
@@ -145,11 +143,7 @@ class OnboardingPage extends StatelessWidget {
               child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.checkroom_outlined,
-                    size: 70,
-                    color: primaryColor,
-                  ),
+                  Icon(Icons.checkroom_outlined, size: 70, color: primaryColor),
                   SizedBox(height: 12),
                   Text(
                     'Give fashion a second life',
@@ -174,12 +168,7 @@ class OnboardingPage extends StatelessWidget {
       height: 56,
       child: ElevatedButton(
         onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const LoginPage(),
-            ),
-          );
+          Navigator.pushNamed(context, AppRoutes.login);
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryColor,
@@ -194,10 +183,7 @@ class OnboardingPage extends StatelessWidget {
           children: [
             Text(
               'Get Started',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
             SizedBox(width: 10),
             Icon(Icons.arrow_forward, size: 19),
