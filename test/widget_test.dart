@@ -113,4 +113,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chicken Geprek Solo'), findsOneWidget);
   });
+
+  testWidgets('home search and settings notification state update', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MyApp());
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Login / Register'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'denim');
+    await tester.pumpAndSettle();
+    expect(find.text('Denim Shorts'), findsOneWidget);
+    expect(find.text('Linen Jacket Neutral'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).first, 'no-such-item');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching items'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.clear));
+    await tester.pumpAndSettle();
+    expect(find.text('Freshly thrifted'), findsOneWidget);
+    expect(find.text('Linen Jacket Neutral'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.settings_outlined).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('On'), findsOneWidget);
+    await tester.tap(find.text('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Off'), findsOneWidget);
+
+    await tester.tap(find.text('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('On'), findsOneWidget);
+  });
 }

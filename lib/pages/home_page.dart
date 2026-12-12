@@ -24,9 +24,18 @@ class _HomePageState extends State<HomePage> {
   static const Color bannerColor = Color(0xFFE1E8DA);
 
   static const int _currentIndex = 0;
+  final _searchController = TextEditingController();
+  final _searchState = _HomeSearchState();
 
   // Tetap menggunakan model Product yang sudah ada.
   final List<Product> products = dummyProducts;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchState.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -144,25 +153,41 @@ class _HomePageState extends State<HomePage> {
 
   // Search Bar
   Widget _buildSearchBar() {
-    return TextField(
-      decoration: InputDecoration(
-        hintText: 'Search pre-loved fashion...',
-        hintStyle: const TextStyle(color: Color(0xFF999E96), fontSize: 12),
-        prefixIcon: const Icon(Icons.search, color: secondaryColor, size: 21),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 15),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: Color(0xFFE9E8E1)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: primaryColor, width: 1.3),
+    return ListenableBuilder(
+      listenable: _searchState,
+      builder: (context, _) => TextField(
+        controller: _searchController,
+        onChanged: _searchState.updateQuery,
+        decoration: InputDecoration(
+          hintText: 'Search pre-loved fashion...',
+          hintStyle: const TextStyle(color: Color(0xFF999E96), fontSize: 12),
+          prefixIcon: const Icon(Icons.search, color: secondaryColor, size: 21),
+          suffixIcon: _searchState.query.isEmpty
+              ? null
+              : IconButton(
+                  onPressed: () {
+                    _searchController.clear();
+                    _searchState.clear();
+                  },
+                  icon: const Icon(Icons.clear, size: 18),
+                  color: secondaryColor,
+                  tooltip: 'Clear search',
+                ),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+            borderSide: const BorderSide(color: Color(0xFFE9E8E1)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+            borderSide: const BorderSide(color: primaryColor, width: 1.3),
+          ),
         ),
       ),
     );
@@ -233,128 +258,148 @@ class _HomePageState extends State<HomePage> {
 
   // Section Header
   Widget _buildSectionHeader() {
-    return Row(
-      children: [
-        const Expanded(
-          child: Text(
-            'Freshly thrifted',
-            style: TextStyle(
-              color: textColor,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
+    return ListenableBuilder(
+      listenable: _searchState,
+      builder: (context, _) {
+        final title = _searchState.query.isEmpty
+            ? 'Freshly thrifted'
+            : 'Search results';
+        return Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  color: textColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
-          ),
-        ),
-        TextButton(
-          onPressed: () {
-            Navigator.pushNamed(context, AppRoutes.search);
-          },
-          child: const Text(
-            'See all',
-            style: TextStyle(
-              color: primaryColor,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+            TextButton(
+              onPressed: () {
+                Navigator.pushNamed(context, AppRoutes.search);
+              },
+              child: const Text(
+                'See all',
+                style: TextStyle(
+                  color: primaryColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 
   // Product Content / Empty State
   Widget _buildProductContent() {
-    if (products.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE9E8E1)),
-        ),
-        child: Column(
-          children: [
-            Container(
-              width: 66,
-              height: 66,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE9EDE5),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.checkroom_outlined,
-                color: primaryColor,
-                size: 34,
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Nothing here just yet',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: textColor,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 7),
-            const Text(
-              'New pre-loved treasures will appear here. '
-              'Stay tuned!',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: secondaryColor,
-                fontSize: 12,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 18),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.pushNamed(context, AppRoutes.sell);
-              },
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Sell an item'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: primaryColor,
-                side: const BorderSide(color: primaryColor),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    return ListenableBuilder(
+      listenable: _searchState,
+      builder: (context, _) {
+        final isSearching = _searchState.query.isNotEmpty;
+        final matchingProducts = _searchState.filterProducts(products);
 
-    final featuredProducts = products.take(6).toList();
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final crossAxisCount = constraints.maxWidth >= 560 ? 3 : 2;
-        final itemWidth =
-            (constraints.maxWidth - 12 * (crossAxisCount - 1)) / crossAxisCount;
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: featuredProducts.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            mainAxisExtent: itemWidth + 105,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-          ),
-          itemBuilder: (context, index) {
-            final product = featuredProducts[index];
-            return ProductGridCard(
-              product: product,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ProductDetailPage(product: product),
+        if (matchingProducts.isEmpty) {
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE9E8E1)),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 66,
+                  height: 66,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFE9EDE5),
+                    shape: BoxShape.circle,
                   ),
+                  child: const Icon(
+                    Icons.checkroom_outlined,
+                    color: primaryColor,
+                    size: 34,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  isSearching ? 'No matching items' : 'Nothing here just yet',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  isSearching
+                      ? 'Try another search to find pre-loved items.'
+                      : 'New pre-loved treasures will appear here. Stay tuned!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: secondaryColor,
+                    fontSize: 12,
+                    height: 1.5,
+                  ),
+                ),
+                if (!isSearching) ...[
+                  const SizedBox(height: 18),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pushNamed(context, AppRoutes.sell);
+                    },
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Sell an item'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: primaryColor,
+                      side: const BorderSide(color: primaryColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        }
+
+        final featuredProducts = matchingProducts.take(6).toList();
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final crossAxisCount = constraints.maxWidth >= 560 ? 3 : 2;
+            final itemWidth =
+                (constraints.maxWidth - 12 * (crossAxisCount - 1)) /
+                crossAxisCount;
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: featuredProducts.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                mainAxisExtent: itemWidth + 105,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+              ),
+              itemBuilder: (context, index) {
+                final product = featuredProducts[index];
+                return ProductGridCard(
+                  product: product,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductDetailPage(product: product),
+                      ),
+                    );
+                  },
                 );
               },
             );
@@ -442,4 +487,37 @@ class _NavItem {
   final String label;
 
   const _NavItem(this.icon, this.label);
+}
+
+class _HomeSearchState extends ChangeNotifier {
+  String _query = '';
+
+  String get query => _query;
+
+  void updateQuery(String value) {
+    final normalizedQuery = value.trim();
+    if (_query == normalizedQuery) return;
+
+    _query = normalizedQuery;
+    notifyListeners();
+  }
+
+  void clear() => updateQuery('');
+
+  List<Product> filterProducts(List<Product> products) {
+    final queryTerms = _query
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((term) => term.isNotEmpty)
+        .toList();
+
+    if (queryTerms.isEmpty) return products;
+
+    return products.where((product) {
+      final searchableText =
+          '${product.title} ${product.brand} ${product.tags.join(' ')}'
+              .toLowerCase();
+      return queryTerms.every(searchableText.contains);
+    }).toList();
+  }
 }

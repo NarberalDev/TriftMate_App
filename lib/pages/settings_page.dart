@@ -2,14 +2,27 @@ import 'package:flutter/material.dart';
 
 import '../navigation/app_routes.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  final _notificationSettings = _NotificationSettings();
 
   static const Color backgroundColor = Color(0xFFF7F5EE);
   static const Color profileColor = Color(0xFFDFE7D8);
   static const Color primaryColor = Color(0xFF152719);
   static const Color secondaryColor = Color(0xFF788078);
   static const Color logoutColor = Color(0xFFAD3D18);
+
+  @override
+  void dispose() {
+    _notificationSettings.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,31 +47,38 @@ class SettingsPage extends StatelessWidget {
 
                         _buildSectionTitle('ACCOUNT & PREFERENCES'),
                         const SizedBox(height: 8),
-                        _buildMenuGroup([
-                          _MenuData(
-                            icon: Icons.account_box_outlined,
-                            title: 'Account Settings',
-                            onTap: () =>
-                                Navigator.pushNamed(context, AppRoutes.profile),
-                          ),
-                          _MenuData(
-                            icon: Icons.notifications_none,
-                            title: 'Notifications',
-                            trailing: 'On',
-                            onTap: null,
-                          ),
-                          _MenuData(
-                            icon: Icons.lock_outline,
-                            title: 'Privacy & Security',
-                            onTap: null,
-                          ),
-                          _MenuData(
-                            icon: Icons.translate,
-                            title: 'Language',
-                            trailing: 'English',
-                            onTap: null,
-                          ),
-                        ]),
+                        ListenableBuilder(
+                          listenable: _notificationSettings,
+                          builder: (context, _) => _buildMenuGroup([
+                            _MenuData(
+                              icon: Icons.account_box_outlined,
+                              title: 'Account Settings',
+                              onTap: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.profile,
+                              ),
+                            ),
+                            _MenuData(
+                              icon: Icons.notifications_none,
+                              title: 'Notifications',
+                              trailing: _notificationSettings.enabled
+                                  ? 'On'
+                                  : 'Off',
+                              onTap: _notificationSettings.toggle,
+                            ),
+                            _MenuData(
+                              icon: Icons.lock_outline,
+                              title: 'Privacy & Security',
+                              onTap: null,
+                            ),
+                            _MenuData(
+                              icon: Icons.translate,
+                              title: 'Language',
+                              trailing: 'English',
+                              onTap: null,
+                            ),
+                          ]),
+                        ),
 
                         const SizedBox(height: 14),
                         _buildSectionTitle('SHOPPING'),
@@ -371,4 +391,15 @@ class _NavData {
   final String label;
 
   const _NavData(this.icon, this.label);
+}
+
+class _NotificationSettings extends ChangeNotifier {
+  bool _enabled = true;
+
+  bool get enabled => _enabled;
+
+  void toggle() {
+    _enabled = !_enabled;
+    notifyListeners();
+  }
 }
